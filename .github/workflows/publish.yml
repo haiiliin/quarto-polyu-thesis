@@ -5,9 +5,17 @@ on:
   push:
     branches:
       - main
+    paths:
+      - ".github/workflows/publish.yml"
+      - "_quarto.yml"
+      - "**/*.qmd"
   pull_request:
     branches:
       - main
+    paths:
+      - ".github/workflows/publish.yml"
+      - "_quarto.yml"
+      - "**/*.qmd"
     types: [opened, reopened, synchronize]
   release:
     types: [published]
@@ -29,7 +37,7 @@ jobs:
       - name: Setup Quarto
         uses: quarto-dev/quarto-actions/setup@v2
         with:
-          version: 1.6.39
+          version: 1.11.9
           tinytex: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -40,6 +48,25 @@ jobs:
       - name: Render Quarto Project
         run: |
           quarto render --output-dir outputs
+
+      - name: Encrypt the website
+        run: |
+          # Encrypt the HTML files
+          npm install -g staticrypt
+          staticrypt outputs/* --share-remember --recursive --directory outputs 
+
+          # Remove the docx file
+          cd outputs
+          rm -f *.docx
+
+          # Encrypt the PDF file
+          sudo apt install -y qpdf
+          for pdf in *.pdf; do
+            qpdf --encrypt "$STATICRYPT_PASSWORD" "$STATICRYPT_PASSWORD" 256 -- "$pdf" "encrypted-$pdf" || true
+            mv "encrypted-$pdf" "$pdf"
+          done
+        env:
+          STATICRYPT_PASSWORD: ${{ secrets.STATICRYPT_PASSWORD }}
 
       - name: Deploy to GitHub Pages
         if: github.event_name != 'pull_request'
@@ -77,7 +104,7 @@ jobs:
           if [ -d "releases/$version" ]; then
             echo "latexdiff=true" >> $GITHUB_ENV
             sudo apt update
-            sudo apt install -y latexdiff texlive-latex-extra texlive-xetex texlive-publishers texlive-lang-chinese texlive-bibtex-extra
+            sudo apt install -y latexdiff texlive-latex-extra texlive-xetex texlive-publishers texlive-lang-chinese texlive-bibtex-extra texlive-fonts-extra
 
             make release-$sha
             make diff previous=$version current=$sha
