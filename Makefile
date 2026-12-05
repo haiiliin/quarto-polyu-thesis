@@ -15,13 +15,13 @@ release-%:
 	mkdir -p releases/$*
 	quarto render --output-dir releases/$*
 	cp $(project).tex releases/$*/$(project).tex
-	cp cleanthesis.sty PolyU_Logo_CMKY.pdf releases/$*/
+	cp PolyU_Logo_CMKY.pdf releases/$*/
 	cp bibliography.bib releases/$*/
 	echo $* > releases/VERSION
 
 # make diff previous=<previous release> current=<current release>
 diff:
-	cd releases/$(current) && latexdiff --graphics-markup=both --math-markup=whole --config SCALEDELGRAPHICS=1 ../$(previous)/$(project).tex $(project).tex > $(project)-diff-$(previous)-$(current).tex
+	cd releases/$(current) && latexdiff --math-markup=whole ../$(previous)/$(project).tex $(project).tex > $(project)-diff-$(previous)-$(current).tex
 	mkdir -p releases/$(current)/temp/
 	mkdir -p releases/$(current)/temp/figures/
 	cp releases/$(current)/*.* releases/$(current)/temp/ || true
