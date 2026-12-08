@@ -36,6 +36,10 @@ contributes:
         - partials/before-body.tex
       format-resources:
         - PolyU_Logo_CMKY.pdf
+      include-in-header:
+        - text: |
+            \usepackage{bookmark}
+            \bookmarksetup{open, openlevel=0}
       cite-method: biblatex
       biblio-style: apa
       biblatexoptions:
